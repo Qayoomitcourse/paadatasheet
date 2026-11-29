@@ -56,11 +56,12 @@ button{font:inherit;font-weight:700;font-size:15px;border:0;border-radius:10px;p
 .flag input[type=text],.flag textarea{border-color:#C62828;background:#FDECEC;color:#1B2A41}.flag .seg span{border-color:#C62828}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .flag .l{color:#FF8A8A}:root:not([data-theme="light"]) .flag input[type=text],:root:not([data-theme="light"]) .flag textarea{background:#3A1E22;color:#E6EDF7}}
 :root[data-theme="dark"] .flag .l{color:#FF8A8A}:root[data-theme="dark"] .flag input[type=text],:root[data-theme="dark"] .flag textarea{background:#3A1E22;color:#E6EDF7}
-.sla-dept{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--tint);display:grid;gap:8px}.sla-dept h3{font-size:14px;margin:0}.sla-table-wrap{overflow-x:auto}.sla-table{width:100%;border-collapse:collapse;min-width:560px;font-size:13px}.sla-table th,.sla-table td{border:1px solid var(--line);padding:6px;text-align:left}.sla-table th{background:var(--blue);color:#10243F}.sla-table input{width:100%;min-width:70px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit}.sla-table .company{min-width:150px}.sla-add,.sla-remove{padding:7px 10px;font-size:12px}.sla-add:disabled{opacity:.45;cursor:not-allowed}.sla-remove{background:#FDECEC;color:#A51F1F}.sla-dept-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.legend{font-size:13px;color:#C62828;font-weight:700;margin:0 0 12px}
+.sla-dept{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--tint);display:grid;gap:8px}.sla-dept h3{font-size:14px;margin:0}.sla-table-wrap{overflow-x:auto}.sla-table{width:100%;border-collapse:collapse;min-width:900px;font-size:13px}.sla-table th,.sla-table td{border:1px solid var(--line);padding:6px;text-align:left}.sla-table th{background:var(--blue);color:#10243F}.sla-table input{width:100%;min-width:70px;padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);font:inherit}.sla-table .company{min-width:150px}.sla-add,.sla-remove{padding:7px 10px;font-size:12px}.sla-add:disabled{opacity:.45;cursor:not-allowed}.sla-remove{background:#FDECEC;color:#A51F1F}.sla-dept-head{display:flex;align-items:center;justify-content:space-between;gap:8px}.legend{font-size:13px;color:#C62828;font-weight:700;margin:0 0 12px}
 body.locked>*:not(#lock){display:none!important}
 #lock{display:none}body.locked #lock{display:flex;min-height:100vh;align-items:center;justify-content:center;padding:16px}
 #lock .card{width:100%;max-width:380px}
 #lock input{width:100%;font:inherit;font-size:16px;padding:12px;border:1.5px solid var(--line);border-radius:10px;background:var(--tint);color:var(--ink)}
+#prev canvas{width:100%;display:block;border:1px solid var(--line);margin-bottom:8px;background:#fff}#prev p{margin:0}.stepnote{font-size:13px;color:var(--mid);font-weight:700;margin:0 0 10px}.pbar{height:6px;background:var(--line)}.pbar i{display:block;height:100%;background:var(--mid);width:0;transition:width .2s}.bar .sec,.bar .pri{padding:13px 12px}.bar #b-next{flex:1}
 #lerr{color:#C62828;font-weight:700;margin:0;min-height:1.2em}
 </style>
 </head>
@@ -69,8 +70,9 @@ body.locked>*:not(#lock){display:none!important}
 <header>
   <small>PAKISTAN AIRPORTS AUTHORITY</small>
   <h1>Airports Data Sheet</h1>
-  <p>For SVOs · fill on your phone, generate the PDF, share it on WhatsApp</p>
+  <p>For SVOs · fill one serial at a time, check the report, share the PDF</p>
 </header>
+<div class="pbar"><i id="pfill"></i></div>
 <div class="wrap">
   <div class="card top"><h2>Airport &amp; duration</h2><div class="body">
     <div><label class="l" for="airport">Airport name</label><input type="text" id="airport" data-k="airport" autocomplete="off" placeholder="e.g. JIAP Karachi"></div>
@@ -80,19 +82,22 @@ body.locked>*:not(#lock){display:none!important}
       <div><label class="l" for="d2">To (date and time)</label><input type="datetime-local" id="d2" data-k="d2"></div>
     </div>
   </div></div>
-  <p class="legend">Tap “Flag” on any entry to mark it in red as significant or non-compliance. Flagged entries print in red in the PDF.</p>
+  <p class="legend" id="legend">Tap “Flag” on any entry to mark it in red as significant or non-compliance. Flagged entries print in red in the PDF.</p>
   <div id="items"></div>
-  <div class="card"><h2>Report</h2><div class="body">
-    <textarea id="out" readonly placeholder="Tap “Build report” to preview the text report here."></textarea>
-    <div class="acts"><button class="pri" id="b-pdf">Generate PDF &amp; share</button></div><div class="acts"><button class="sec" id="b-build">Preview text</button><button class="sec" id="b-wa">Share text</button><button class="sec" id="b-copy">Copy text</button></div>
+  <div class="card" id="rep"><h2>Report preview</h2><div class="body">
+    <p class="hint">This is your finished report. Check it, go Back to correct anything, then tap Share PDF.</p><div id="prev"></div>
+    <textarea id="out" style="display:none" readonly placeholder="Tap “Build report” to preview the text report here."></textarea>
+    <div class="acts"><button class="pri" id="b-pdf">OK &mdash; Share PDF</button></div><div class="acts"><button class="sec" id="b-wa">Share as text</button><button class="sec" id="b-copy">Copy text</button><button class="sec" id="b-build">Show text</button></div>
   </div></div>
-<div class="card"><h2>Saved reports</h2><div class="body"><p class="hint" id="hmsg">Loading…</p><div id="hist" style="display:grid;gap:10px"></div></div></div>
+<div class="card" id="savedCard"><h2>Saved reports</h2><div class="body"><p class="hint" id="hmsg">Loading…</p><div id="hist" style="display:grid;gap:10px"></div></div></div>
 </div>
 <div class="bar">
-  <div class="prog" id="prog">0/0</div>
+  <button class="sec" id="b-back">&larr; Back</button>
+  <div class="prog" id="prog"></div>
   <button class="sec" id="b-clear">Clear</button>
   <button class="sec" id="b-save">Save</button>
-  <button class="pri" id="b-share">PDF &amp; Share</button>
+  <button class="pri" id="b-share">Share PDF</button>
+  <button class="pri" id="b-next">Next &rarr;</button>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -107,7 +112,7 @@ var ITEMS=[
 {t:"Belt Operation",h:"Closely observe GHA baggage handling during all flight operations and report any mishandling.",f:[["s","Serviceability",["Yes (S/A)","No (U/S)"]],["a","Baggage handling / mishandling details, if observed"]]},
 {t:"Baggage Security",h:"",f:[["s","Presence of ASF in baggage make-up area",["Yes","No"]],["s","Presence of Airline Security in baggage make-up area",["Yes","No"]]]},
 {t:"Other Relevant Observations",h:"Include elevator malfunctioning, congestion, mal-practices and any other relevant issue.",f:[["a","Other relevant observations"]]},
-{t:"SLA Staff Manpower",h:"Add each company / firm under the relevant department. Enter total manpower, number present and number absent for each company.",f:[]},
+{t:"SLA Staff Manpower",h:"Add each company / firm under the relevant department. Enter total manpower, number present and number absent for each company, with the OIC and the Shift-in-Charge / Supervisor.",f:[]},
 {t:"PAA Mess at Airports",h:"Enter the basic particulars. Supplementary facility details are optional and will appear in Remarks in the generated report.",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]],["s","Facilities at Mess",["Satisfactory","Not satisfactory"]]],x:[["a","Cleanliness of dining area / kitchen"],["a","Food quality and hygiene"],["a","Drinking water availability"],["a","Seating and dining furniture"],["a","Kitchen equipment / appliances"],["a","Washroom availability / condition"],["a","Ventilation / lighting / air-conditioning"],["a","Name / location of mess found unsatisfactory"],["a","Specific deficiencies / maintenance required"]]},
 {t:"Mosques / Prayer Areas at Airports",h:"Enter the basic particulars. Supplementary facility details are optional and will appear in Remarks in the generated report.",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]],["s","Ladies prayer area",["Available","Not available"]],["s","Facilities at Mosque",["Satisfactory","Not satisfactory"]]],x:[["a","Prayer hall / carpet cleanliness"],["a","Ablution (Wuzu) area and water availability"],["a","Prayer mats and Quran availability"],["a","Fans / air-conditioning / ventilation"],["a","Lighting / electrical facilities"],["a","Shoe racks / storage arrangements"],["a","Sound system / microphone"],["a","Name / location of mosque / prayer area found unsatisfactory"],["a","Specific deficiencies / maintenance required"]] } ,
 {t:"CIP Lounges",h:"",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]],["s","Furniture",["Adequate","Not adequate"]],["s","Facilities at CIP Lounges",["Satisfactory","Not satisfactory"]]]}
@@ -142,7 +147,7 @@ ITEMS.forEach(function(it,i){
     html+='</div>';
   }
   var rk="remarks_"+i;
-  html+='<div data-w="'+rk+'"><div class="lr"><label class="l" for="'+rk+'">Remarks / Observations (optional)</label>'+FLB(rk)+'</div><textarea id="'+rk+'" data-k="'+rk+'" placeholder="Enter any observation, deficiency, irregularity or corrective action required..."></textarea></div>';
+  html+='<div data-w="'+rk+'"><div class="lr"><label class="l" for="'+rk+'">Remarks (printed in the Remarks column)</label>'+FLB(rk)+'</div><textarea id="'+rk+'" data-k="'+rk+'" placeholder="Type your remarks for this serial here. They appear in the Remarks column of the report."></textarea></div>';
   keys.push(rk);
   if(i===9) keys.push("slaCompanies");
   html+='</div></section>';
@@ -166,14 +171,14 @@ function renderSla(){
     var isNil=!!(state.slaNil&&state.slaNil[di]);
     out+='<div class="sla-dept" data-sla-dept="'+di+'"><div class="sla-dept-head"><div><h3>'+esc(dep[0])+'</h3><small>'+esc(dep[1])+'</small></div><div class="acts"><button type="button" class="sec sla-nil" data-sla-nil="'+di+'">'+(isNil?'NIL selected':'Mark NIL')+'</button><button type="button" class="sec sla-add" data-sla-add="'+di+'" '+(isNil?'disabled':'')+'>+ Add Company</button></div></div>';
     if(isNil){out+='<p><b>NIL</b> — No SLA manpower deployed in this section.</p></div>';return;}
-    out+='<div class="sla-table-wrap"><table class="sla-table"><thead><tr><th>Company / Firm Name</th><th>Manpower</th><th>Present</th><th>Absent</th><th>Action</th></tr></thead><tbody>';
-    if(!arr.length)out+='<tr><td colspan="5">No company added. Use “Add Company” to enter deployment.</td></tr>';
-    arr.forEach(function(r,ri){out+='<tr><td><input class="company" type="text" placeholder="Company / Firm name" data-sla-field="company" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.company||'')+'"></td><td><input type="number" min="0" step="1" placeholder="Total" data-sla-field="manpower" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.manpower==null?'':r.manpower)+'"></td><td><input type="number" min="0" step="1" placeholder="Present" data-sla-field="present" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.present==null?'':r.present)+'"></td><td><input type="number" min="0" step="1" placeholder="Absent" data-sla-field="absent" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.absent==null?'':r.absent)+'" readonly></td><td><button type="button" class="sla-remove" data-sla-remove="'+di+'" data-ri="'+ri+'">Remove</button></td></tr>'});
+    out+='<div class="sla-table-wrap"><table class="sla-table"><thead><tr><th>Company / Firm Name</th><th>Total Manpower</th><th>Present</th><th>Absent</th><th>OIC</th><th>Shift-in-Charge / Supervisor</th><th>Action</th></tr></thead><tbody>';
+    if(!arr.length)out+='<tr><td colspan="7">No company added. Use “Add Company” to enter deployment.</td></tr>';
+    arr.forEach(function(r,ri){out+='<tr><td><input class="company" type="text" placeholder="Company / Firm name" data-sla-field="company" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.company||'')+'"></td><td><input type="number" min="0" step="1" placeholder="Total" data-sla-field="manpower" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.manpower==null?'':r.manpower)+'"></td><td><input type="number" min="0" step="1" placeholder="Present" data-sla-field="present" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.present==null?'':r.present)+'"></td><td><input type="number" min="0" step="1" placeholder="Absent" data-sla-field="absent" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.absent==null?'':r.absent)+'" readonly></td><td><input type="text" placeholder="OIC name" data-sla-field="oic" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.oic||'')+'"></td><td><input type="text" placeholder="Shift-in-Charge / Supervisor" data-sla-field="sic" data-di="'+di+'" data-ri="'+ri+'" value="'+esc(r.sic||'')+'"></td><td><button type="button" class="sla-remove" data-sla-remove="'+di+'" data-ri="'+ri+'">Remove</button></td></tr>'});
     out+='</tbody></table></div></div>';
   });
   host.innerHTML=out;
 }
-function addSlaCompany(di){var a=slaRows();if(!Array.isArray(a[di]))a[di]=[];a[di].push({company:"",manpower:"",present:"",absent:""});save();renderSla();prog()}
+function addSlaCompany(di){var a=slaRows();if(!Array.isArray(a[di]))a[di]=[];a[di].push({company:"",manpower:"",present:"",absent:"",oic:"",sic:""});save();renderSla();prog()}
 function updateSlaField(el){var di=+el.getAttribute("data-di"),ri=+el.getAttribute("data-ri"),field=el.getAttribute("data-sla-field"),a=slaRows();if(!Array.isArray(a[di])||!a[di][ri])return;var row=a[di][ri];row[field]=el.value;if(field==="manpower"||field==="present"){var total=Number(row.manpower||0),present=Number(row.present||0);if(present>total&&row.manpower!==""){present=total;row.present=String(total);var p=document.querySelector('[data-sla-field="present"][data-di="'+di+'"][data-ri="'+ri+'"]');if(p)p.value=row.present;}row.absent=(row.manpower===""||row.present==="")?"":String(Math.max(0,total-present));var ab=document.querySelector('[data-sla-field="absent"][data-di="'+di+'"][data-ri="'+ri+'"]');if(ab)ab.value=row.absent;}save();prog()}
 document.getElementById("slaDepartments").addEventListener("click",function(e){var add=e.target.closest("[data-sla-add]"),rem=e.target.closest("[data-sla-remove]"),nil=e.target.closest("[data-sla-nil]");if(nil){var ndi=+nil.getAttribute("data-sla-nil");if(!state.slaNil)state.slaNil={};state.slaNil[ndi]=!state.slaNil[ndi];save();renderSla();prog()}if(add)addSlaCompany(+add.getAttribute("data-sla-add"));if(rem){var di=+rem.getAttribute("data-sla-remove"),ri=+rem.getAttribute("data-ri"),a=slaRows();if(Array.isArray(a[di]))a[di].splice(ri,1);save();renderSla();prog()}});
 document.getElementById("slaDepartments").addEventListener("input",function(e){if(e.target.matches("[data-sla-field]"))updateSlaField(e.target)});
@@ -183,15 +188,14 @@ function apply(){
     var v=state[el.getAttribute("data-k")]||"";
     if(el.type==="radio") el.checked=(el.value===v); else el.value=v;
   });
-  document.querySelectorAll("[data-w]").forEach(function(w){var k=w.getAttribute("data-w"),on=!!state[k+"_f"];w.classList.toggle("flag",on);w.querySelector(".fl").textContent=on?"Flagged":"Flag"});
+  document.querySelectorAll("[data-w]").forEach(function(w){var k=w.getAttribute("data-w"),on=!!state[k+"_f"];w.classList.toggle("flag",on);var fb=w.querySelector(".fl");if(fb)fb.textContent=on?"Flagged":"Flag"});
   renderSla();
   prog();
 }
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".fl");if(!b)return;var k=b.getAttribute("data-fl");state[k+"_f"]=state[k+"_f"]?"":"1";save();apply()});
 function prog(){
   var n=0; all.forEach(function(k){if(k==="slaCompanies"){var a=slaRows();if((state.slaNil&&Object.keys(state.slaNil).some(function(d){return !!state.slaNil[d]}))||Object.keys(a).some(function(d){return Array.isArray(a[d])&&a[d].some(function(r){return String(r.company||"").trim()||r.manpower!==""||r.present!==""})}))n++;}else if(state[k]&&String(state[k]).trim())n++});
-  document.getElementById("prog").textContent=n+"/"+all.length+" filled";
-}
+  if(window.stepUI)window.stepUI()}
 document.addEventListener("input",function(e){
   var k=e.target.getAttribute&&e.target.getAttribute("data-k"); if(!k)return;
   state[k]=e.target.value; save(); prog();
@@ -211,7 +215,7 @@ function report(){
   L.push("");
   ITEMS.forEach(function(it,i){
     L.push((i+1)+". "+it.t.toUpperCase());
-    if(i===9){SLA_DEPTS.forEach(function(dep,di){var a=slaRows()[di]||[];L.push("   "+dep[0]+":");if(state.slaNil&&state.slaNil[di]){L.push("      NIL");return;}if(!a.length)L.push("      No company details entered");a.forEach(function(r){L.push("      Company: "+(r.company||"-")+" | Manpower: "+(r.manpower===""?"-":r.manpower)+" | Present: "+(r.present===""?"-":r.present)+" | Absent: "+(r.absent===""?"-":r.absent))})})}
+    if(i===9){SLA_DEPTS.forEach(function(dep,di){var a=slaRows()[di]||[];L.push("   "+dep[0]+":");if(state.slaNil&&state.slaNil[di]){L.push("      NIL");return;}if(!a.length)L.push("      No company details entered");a.forEach(function(r){L.push("      Company: "+(r.company||"-")+" | Manpower: "+(r.manpower===""?"-":r.manpower)+" | Present: "+(r.present===""?"-":r.present)+" | Absent: "+(r.absent===""?"-":r.absent)+" | OIC: "+(r.oic||"-")+" | Shift-in-Charge / Supervisor: "+(r.sic||"-"))})})}
     it.f.forEach(function(f,j){ L.push("   "+(state["i"+i+"_"+j+"_f"]?"[!] ":"")+f[1]+": "+v("i"+i+"_"+j)); });
     var remParts=[];if(state["remarks_"+i]&&String(state["remarks_"+i]).trim())remParts.push(String(state["remarks_"+i]).trim());(it.x||[]).forEach(function(f,j){var ev=state["extra_"+i+"_"+j];if(ev&&String(ev).trim())remParts.push(f[1]+": "+String(ev).trim())});L.push("   Remarks / Observations: "+(remParts.length?remParts.join(" | "):"-"));
   });
@@ -235,88 +239,99 @@ var armed=false,tm;
 document.getElementById("b-clear").onclick=function(){
   var b=this;
   if(!armed){armed=true;b.textContent="Tap again";tm=setTimeout(function(){armed=false;b.textContent="Clear"},3000);return}
-  clearTimeout(tm);armed=false;b.textContent="Clear";state={};save();apply();if(window.paaNew)window.paaNew();document.getElementById("out").value="";toast("Form cleared");
+  clearTimeout(tm);armed=false;b.textContent="Clear";state={};save();apply();if(window.paaNew)window.paaNew();document.getElementById("out").value="";toast("Form cleared");if(window.paaStep)window.paaStep(0);
 };
 apply();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (function(){
 var REM=[];
 function cl(x){return String(x).replace(/[^\x20-\xFF\n]/g,"-")}
 function gv(st,k){var x=st[k];return(x&&String(x).trim())?cl(String(x).trim()):"-"}
 function pdfFor(st){
-  /* One-page A4 landscape report. Company / firm names remain part of the SLA form
-     and are printed with each department's manpower deployment. */
-  var d=new window.jspdf.jsPDF({orientation:"landscape",unit:"pt",format:"a4"});
+  /* A4 portrait, same 4-column blue table as the Word sheet (Ser / Item / Details / Remarks).
+     Rows flow over as many pages as needed; the header row repeats on every page. */
+  var d=new window.jspdf.jsPDF({orientation:"portrait",unit:"pt",format:"a4"});
   var pageW=d.internal.pageSize.getWidth(),pageH=d.internal.pageSize.getHeight();
-  var margin=18, top=64, bottom=18, tableW=pageW-margin*2;
-  var X=[margin,margin+27,margin+116,margin+116+tableW*.51, pageW-margin];
-  var fontSize=7.2, lineH=8.0, pad=4;
+  var margin=28,bottom=34,tableW=pageW-margin*2,hh=20;
+  var cw=[540,1890,4590,4050],tot=11070,X=[margin];
+  cw.forEach(function(w){X.push(X[X.length-1]+tableW*w/tot)});
+  var fs=8,lh=9.6,pad=4;
   function toks(segs){var t=[];segs.forEach(function(sg){String(sg[0]).split(/(\s+)/).forEach(function(w){if(w!=="")t.push([w,sg[1]||"normal",!!sg[2]])})});return t}
-  function wrapLines(segs,w,fs){var out=[],cur=[],cw=0;toks(segs).forEach(function(t){d.setFont("helvetica",t[1]);d.setFontSize(fs);var tw=d.getTextWidth(t[0]);if(/^\s+$/.test(t[0])){if(cur.length){cur.push(t);cw+=tw}return}if(cur.length&&cw+tw>w){out.push(cur);cur=[];cw=0}cur.push(t);cw+=tw});if(cur.length)out.push(cur);return out}
-  function drawLines(ls,x,y,fs,lh){ls.forEach(function(l,i){var xx=x;l.forEach(function(t){d.setFont("helvetica",t[1]);d.setFontSize(fs);d.setTextColor(t[2]?198:0,t[2]?40:0,t[2]?40:0);d.text(t[0],xx,y+i*lh);xx+=d.getTextWidth(t[0])})})}
-  var name=(st.airport&&String(st.airport).trim())?cl(String(st.airport).trim()):"AIRPORT NAME";
-  d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(0);d.text(name,pageW/2,20,{align:"center"});
-  d.setFont("helvetica","normal");d.setFontSize(8.5);
-  d.text("(Duration: From "+cl(dt(st.d1))+" to "+cl(dt(st.d2))+")",pageW/2,34,{align:"center"});
-  if(Object.keys(st).some(function(x){return /_f$/.test(x)&&st[x]})){d.setFont("helvetica","bold");d.setFontSize(6.5);d.setTextColor(198,40,40);d.text("Red = significant / non-compliance",pageW-margin,48,{align:"right"});}
-  function makeRows(fs,lh){
-    var rows=[];
-    ITEMS.forEach(function(it,i){
-      var dl=[];
-      if(i===9){SLA_DEPTS.forEach(function(dep,di){
-        var a=(st.slaCompanies&&st.slaCompanies[di])||[];
-        dl=dl.concat(wrapLines([[dep[0]+":","bold"]],X[3]-X[2]-pad*2,fs));
-        if(st.slaNil&&st.slaNil[di]){dl=dl.concat(wrapLines([["NIL","bold"]],X[3]-X[2]-pad*2,fs));return;}
-        if(!a.length)dl=dl.concat(wrapLines([["No company details entered","normal"]],X[3]-X[2]-pad*2,fs));
-        a.forEach(function(r){
-          var line="Company / Firm: "+(r.company||"-")+" | Manpower: "+(r.manpower===""?"-":r.manpower)+" | Present: "+(r.present===""?"-":r.present)+" | Absent: "+(r.absent===""?"-":r.absent);
-          dl=dl.concat(wrapLines([[line,"normal"]],X[3]-X[2]-pad*2,fs));
-        });
-      });}
-      it.f.forEach(function(f,j){var v=gv(st,"i"+i+"_"+j),fl=!!st["i"+i+"_"+j+"_f"];dl=dl.concat(wrapLines([[f[1]+": ","bold",fl],[v,"normal",fl]],X[3]-X[2]-pad*2,fs));});
-      var il=wrapLines([[it.t,"bold"]],X[2]-X[1]-pad*2,fs);
-      var remParts=[];
-      if(st["remarks_"+i]&&String(st["remarks_"+i]).trim())remParts.push(String(st["remarks_"+i]).trim());
-      (it.x||[]).forEach(function(f,j){var ev=st["extra_"+i+"_"+j];if(ev&&String(ev).trim())remParts.push(f[1]+": "+String(ev).trim())});
-      var remark=remParts.length?remParts.join(" | "):"-";
-      var rl=wrapLines([[remark,"normal",!!st["remarks_"+i+"_f"]]],X[4]-X[3]-pad*2,fs);
-      var n=Math.max(dl.length,il.length,rl.length,1);
-      rows.push({i:i,dl:dl,il:il,rl:rl,h:n*lh+pad*2});
-    });
-    return rows;
-  }
-  var rows=makeRows(fontSize,lineH);
-  var available=pageH-bottom-top-24;
-  var needed=rows.reduce(function(a,r){return a+r.h},0);
-  if(needed>available){
-    var factor=available/needed;
-    fontSize=Math.max(4.3,fontSize*factor);
-    lineH=fontSize*1.12;
-    rows=makeRows(fontSize,lineH);
-    needed=rows.reduce(function(a,r){return a+r.h},0);
-    if(needed>available){
-      var shrink=available/needed;
-      rows.forEach(function(r){r.h=Math.max(fontSize*1.12+pad*2,r.h*shrink)});
-    }
-  }
-  var y=top;
-  d.setLineWidth(.55);d.setDrawColor(0);
-  for(var c=0;c<4;c++){d.setFillColor(141,179,226);d.rect(X[c],y,X[c+1]-X[c],22,"FD");}
-  d.setFont("helvetica","bold");d.setFontSize(7.5);d.setTextColor(0);
-  d.text("Ser",X[0]+3,y+14);d.text("Item",X[1]+3,y+14);d.text("Details",(X[2]+X[3])/2,y+14,{align:"center"});d.text("Remarks / Observations",(X[3]+X[4])/2,y+14,{align:"center"});
-  y+=22;
-  rows.forEach(function(r){
-    for(var c=0;c<4;c++){d.setFillColor(c<2?141:255,c<2?179:255,c<2?226:255);d.rect(X[c],y,X[c+1]-X[c],r.h,"FD");}
-    d.setFont("helvetica","normal");d.setFontSize(fontSize);d.setTextColor(0);d.text(String(r.i+1)+".",X[0]+3,y+pad+fontSize);
-    drawLines(r.il,X[1]+pad,y+pad+fontSize,fontSize,lineH);
-    drawLines(r.dl,X[2]+pad,y+pad+fontSize,fontSize,lineH);
-    drawLines(r.rl,X[3]+pad,y+pad+fontSize,fontSize,lineH);
-    y+=r.h;
+  function wrapLines(segs,w){var out=[],cur=[],c=0;toks(segs).forEach(function(t){d.setFont("helvetica",t[1]);d.setFontSize(fs);var tw=d.getTextWidth(t[0]);if(/^\s+$/.test(t[0])){if(cur.length){cur.push(t);c+=tw}return}if(cur.length&&c+tw>w){out.push(cur);cur=[];c=0}cur.push(t);c+=tw});if(cur.length)out.push(cur);return out}
+  function drawLines(ls,x,y){ls.forEach(function(l,i){var xx=x;l.forEach(function(t){d.setFont("helvetica",t[1]);d.setFontSize(fs);d.setTextColor(t[2]?198:0,t[2]?40:0,t[2]?40:0);d.text(t[0],xx,y+i*lh);xx+=d.getTextWidth(t[0])})})}
+  function dtp(x){var m=/^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(x||"");if(!m)return(x&&String(x).trim())?cl(String(x).trim()):"______";var M=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return m[4]+m[5]+" hrs "+m[3]+" "+M[+m[2]-1]+" "+m[1]}
+  /* title block */
+  var name=(st.airport&&String(st.airport).trim())?cl(String(st.airport).trim()).toUpperCase():"AIRPORT NAME";
+  d.setFont("helvetica","bold");d.setFontSize(11);d.setTextColor(0);d.text(name,pageW/2,margin+8,{align:"center"});
+  var nw=d.getTextWidth(name);d.setLineWidth(.8);d.setDrawColor(0);d.line(pageW/2-nw/2,margin+10,pageW/2+nw/2,margin+10);
+  var p1="(Duration: ",p2="From "+dtp(st.d1)+" to "+dtp(st.d2)+")";
+  d.setFont("helvetica","bold");d.setFontSize(9);var w1=d.getTextWidth(p1);
+  d.setFont("helvetica","normal");var w2=d.getTextWidth(p2);var sx=pageW/2-(w1+w2)/2;
+  d.setFont("helvetica","bold");d.text(p1,sx,margin+28);d.setFont("helvetica","normal");d.text(p2,sx+w1,margin+28);
+  var anyFlag=Object.keys(st).some(function(x){return /_f$/.test(x)&&st[x]});
+  if(anyFlag){d.setFont("helvetica","bold");d.setFontSize(7);d.setTextColor(198,40,40);d.text("Red = significant / non-compliance",pageW-margin,margin+42,{align:"right"})}
+  /* build rows */
+  var dw=X[3]-X[2]-pad*2,iw=X[2]-X[1]-pad*2,rw=X[4]-X[3]-pad*2,rows=[];
+  ITEMS.forEach(function(it,i){
+    var dl=[];
+    if(i===9){SLA_DEPTS.forEach(function(dep,di){
+      var a=(st.slaCompanies&&st.slaCompanies[di])||[];
+      dl=dl.concat(wrapLines([[dep[0]+":","bold"]],dw));
+      if(st.slaNil&&st.slaNil[di]){dl=dl.concat(wrapLines([["NIL","bold"]],dw));return}
+      if(!a.length)dl=dl.concat(wrapLines([["No company details entered","normal"]],dw));
+      a.forEach(function(r){
+        var l1="Company / Firm: "+cl(r.company||"-")+" | Total: "+(r.manpower===""||r.manpower==null?"-":r.manpower)+" | Present: "+(r.present===""||r.present==null?"-":r.present)+" | Absent: "+(r.absent===""||r.absent==null?"-":r.absent);
+        var l2="OIC: "+cl(r.oic||"-")+" | Shift-in-Charge / Supervisor: "+cl(r.sic||"-");
+        dl=dl.concat(wrapLines([[l1,"normal"]],dw),wrapLines([[l2,"normal"]],dw));
+      });
+    })}
+    it.f.forEach(function(f,j){var v=gv(st,"i"+i+"_"+j),fl=!!st["i"+i+"_"+j+"_f"];dl=dl.concat(wrapLines([[f[1]+": ","bold",fl],[v,"normal",fl]],dw))});
+    var il=wrapLines([[it.t,"bold"]],iw);
+    var rp=[];
+    if(st["remarks_"+i]&&String(st["remarks_"+i]).trim())rp.push(cl(String(st["remarks_"+i]).trim()));
+    (it.x||[]).forEach(function(f,j){var ev=st["extra_"+i+"_"+j];if(ev&&String(ev).trim())rp.push(f[1]+": "+cl(String(ev).trim()))});
+    var rl=wrapLines([[rp.length?rp.join(" | "):"-","normal",!!st["remarks_"+i+"_f"]]],rw);
+    rows.push({i:i,dl:dl,il:il,rl:rl,n:Math.max(dl.length,il.length,rl.length,1)});
   });
+  /* drawing + pagination */
+  var y=margin+52;
+  function head(){
+    d.setLineWidth(.55);d.setDrawColor(0);
+    for(var c=0;c<4;c++){d.setFillColor(141,179,226);d.rect(X[c],y,X[c+1]-X[c],hh,"FD")}
+    d.setFont("helvetica","bold");d.setFontSize(8.5);d.setTextColor(0);
+    d.text("Ser",X[0]+3,y+13);d.text("Item",X[1]+3,y+13);d.text("Details",(X[2]+X[3])/2,y+13,{align:"center"});d.text("Remarks / Observations",(X[3]+X[4])/2,y+13,{align:"center"});
+    y+=hh;
+  }
+  function newPage(){d.addPage();y=margin;head()}
+  function drawRow(r,s,e){
+    var h=(e-s)*lh+pad*2;
+    for(var c=0;c<4;c++){d.setFillColor(c<2?141:255,c<2?179:255,c<2?226:255);d.rect(X[c],y,X[c+1]-X[c],h,"FD")}
+    if(s===0){d.setFont("helvetica","normal");d.setFontSize(fs);d.setTextColor(0);d.text(String(r.i+1)+".",X[0]+3,y+pad+fs)}
+    drawLines(r.il.slice(s,e),X[1]+pad,y+pad+fs);
+    drawLines(r.dl.slice(s,e),X[2]+pad,y+pad+fs);
+    drawLines(r.rl.slice(s,e),X[3]+pad,y+pad+fs);
+    y+=h;
+  }
+  head();
+  var fullFit=Math.floor((pageH-bottom-margin-hh-pad*2)/lh);
+  rows.forEach(function(r){
+    var s=0;
+    while(s<r.n){
+      var fit=Math.floor((pageH-bottom-y-pad*2)/lh),rem=r.n-s;
+      if(rem<=fit){drawRow(r,s,r.n);s=r.n;break}
+      if(s===0&&rem<=fullFit){newPage();continue}
+      if(fit<3){newPage();continue}
+      drawRow(r,s,s+fit);s+=fit;newPage();
+    }
+  });
+  var np=d.getNumberOfPages();
+  for(var pg=1;pg<=np;pg++){d.setPage(pg);d.setFont("helvetica","normal");d.setFontSize(7);d.setTextColor(90);d.text("Page "+pg+" of "+np,pageW-margin,pageH-16,{align:"right"})}
   return d;
 }
+window.paaPdf=pdfFor;
 function fname(st){var a=((st.airport||"airport")+"").replace(/[^A-Za-z0-9]+/g,"_").replace(/^_|_$/g,"")||"airport";var t=new Date();return "PAA_Data_Sheet_"+a+"_"+t.getFullYear()+("0"+(t.getMonth()+1)).slice(-2)+("0"+t.getDate()).slice(-2)+".pdf"}
 var API="/api/reports",CK="paa_code";
 function code(){try{return localStorage.getItem(CK)||""}catch(e){return""}}
@@ -367,7 +382,7 @@ function renderH(items){
     var sm=document.createElement("small");sm.textContent=new Date(r.ts).toLocaleString()+" \u00b7 Duration "+dt(r.d1)+" to "+dt(r.d2);
     var a=document.createElement("div");a.className="acts";
     function btn(t,fn){var x=document.createElement("button");x.className="sec";x.textContent=t;x.onclick=fn;a.appendChild(x);return x}
-    btn("Load",function(){curId=/^report-/.test(r.id)?r.id.slice(7):null;state=JSON.parse(JSON.stringify(r.state||{}));save();apply();window.scrollTo({top:0,behavior:"smooth"});toast("Report loaded")});
+    btn("Load",function(){curId=/^report-/.test(r.id)?r.id.slice(7):null;state=JSON.parse(JSON.stringify(r.state||{}));save();apply();window.scrollTo({top:0,behavior:"smooth"});toast("Report loaded");if(window.paaStep)window.paaStep(0)});
     btn("PDF",function(){sharePdf(r.state||{})});
     var armed=false,del=btn("Delete",function(){
       if(!armed){armed=true;del.textContent="Sure?";setTimeout(function(){armed=false;del.textContent="Delete"},3000);return}
@@ -391,6 +406,53 @@ function tryCode(c){
 document.getElementById("unlock").onclick=function(){var c=document.getElementById("code").value.trim();if(c)tryCode(c)};
 document.getElementById("code").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("unlock").click()});
 if(code())tryCode(code());
+})();
+</script>
+<script>
+(function(){
+var N=ITEMS.length,step=0,SK="paa_step";
+try{step=Math.min(N,Math.max(0,parseInt(localStorage.getItem(SK)||"0",10)||0))}catch(e){}
+var secs=document.querySelectorAll("#items > section"),topC=document.querySelector(".top"),legend=document.getElementById("legend"),rep=document.getElementById("rep"),saved=document.getElementById("savedCard");
+var bBack=document.getElementById("b-back"),bNext=document.getElementById("b-next"),bClear=document.getElementById("b-clear"),bSave=document.getElementById("b-save"),bShare=document.getElementById("b-share"),prog=document.getElementById("prog");
+function show(d){var r=d?"":"none";return r}
+function go(n){
+  step=Math.max(0,Math.min(N,n));try{localStorage.setItem(SK,String(step))}catch(e){}
+  var rv=step===N;
+  secs.forEach(function(s,i){s.style.display=(i===step)?"":"none"});
+  topC.style.display=(step===0)?"":"none";
+  legend.style.display=rv?"none":"";
+  rep.style.display=rv?"":"none";saved.style.display=rv?"":"none";
+  bBack.style.display=(step===0)?"none":"";
+  bNext.style.display=rv?"none":"";bNext.innerHTML=(step===N-1)?"Finish &amp; preview &rarr;":"Next &rarr;";
+  bClear.style.display=bSave.style.display=bShare.style.display=rv?"":"none";
+  prog.textContent=rv?"Review":("Serial "+(step+1)+"/"+N);
+  document.getElementById("pfill").style.width=(step/N*100)+"%";
+  window.scrollTo(0,0);
+  if(rv)preview();
+}
+window.paaStep=go;window.stepUI=function(){if(prog)go(step)};
+bNext.onclick=function(){
+  if(step===0&&!String(state.airport||"").trim()){toast("Please enter the airport name first");document.getElementById("airport").focus();return}
+  go(step+1);
+};
+bBack.onclick=function(){go(step-1)};
+var pv=document.getElementById("prev");
+function preview(){
+  var d;pv.innerHTML='<p class="hint">Preparing preview&hellip;</p>';
+  try{d=window.paaPdf(JSON.parse(JSON.stringify(state)))}catch(e){pv.innerHTML='<p class="hint">Preview could not load (check your connection). You can still tap Share PDF.</p>';return}
+  if(!window.pdfjsLib){pv.innerHTML='<p class="hint">Preview library did not load. You can still tap Share PDF.</p>';return}
+  try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}catch(e){}
+  pdfjsLib.getDocument({data:d.output("arraybuffer")}).promise.then(function(pdf){
+    pv.innerHTML="";
+    var chain=Promise.resolve();
+    for(var i=1;i<=pdf.numPages;i++)(function(n){chain=chain.then(function(){return pdf.getPage(n).then(function(pg){
+      var w=Math.max(300,pv.clientWidth||340),v1=pg.getViewport({scale:1}),sc=(w/v1.width)*Math.min(2,window.devicePixelRatio||1.5),vp=pg.getViewport({scale:sc});
+      var c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;pv.appendChild(c);
+      return pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise})})})(i);
+    return chain;
+  }).catch(function(){pv.innerHTML='<p class="hint">Preview could not be drawn. You can still tap Share PDF.</p>'});
+}
+go(step);
 })();
 </script>
 </body>
