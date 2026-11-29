@@ -70,9 +70,8 @@ body.locked>*:not(#lock){display:none!important}
 <header>
   <small>PAKISTAN AIRPORTS AUTHORITY</small>
   <h1>Airports Data Sheet</h1>
-  <p>For SVOs · fill one serial at a time, check the report, share the PDF</p>
+  <p>For SVOs · fill on your phone, save it, share the PDF on WhatsApp</p>
 </header>
-<div class="pbar"><i id="pfill"></i></div>
 <div class="wrap">
   <div class="card top"><h2>Airport &amp; duration</h2><div class="body">
     <div><label class="l" for="airport">Airport name</label><input type="text" id="airport" data-k="airport" autocomplete="off" placeholder="e.g. JIAP Karachi"></div>
@@ -84,20 +83,13 @@ body.locked>*:not(#lock){display:none!important}
   </div></div>
   <p class="legend" id="legend">Tap “Flag” on any entry to mark it in red as significant or non-compliance. Flagged entries print in red in the PDF.</p>
   <div id="items"></div>
-  <div class="card" id="rep"><h2>Report preview</h2><div class="body">
-    <p class="hint">This is your finished report. Check it, go Back to correct anything, then tap Share PDF.</p><div id="prev"></div>
-    <textarea id="out" style="display:none" readonly placeholder="Tap “Build report” to preview the text report here."></textarea>
-    <div class="acts"><button class="pri" id="b-pdf">OK &mdash; Share PDF</button></div><div class="acts"><button class="sec" id="b-wa">Share as text</button><button class="sec" id="b-copy">Copy text</button><button class="sec" id="b-build">Show text</button></div>
-  </div></div>
-<div class="card" id="savedCard"><h2>Saved reports</h2><div class="body"><p class="hint" id="hmsg">Loading…</p><div id="hist" style="display:grid;gap:10px"></div></div></div>
+  <div class="card" id="savedCard"><h2>Saved reports</h2><div class="body"><p class="hint" id="hmsg">Loading…</p><div id="hist" style="display:grid;gap:10px"></div></div></div>
 </div>
 <div class="bar">
-  <button class="sec" id="b-back">&larr; Back</button>
-  <div class="prog" id="prog"></div>
+  <div class="prog" id="prog">0/0</div>
   <button class="sec" id="b-clear">Clear</button>
   <button class="sec" id="b-save">Save</button>
-  <button class="pri" id="b-share">Share PDF</button>
-  <button class="pri" id="b-next">Next &rarr;</button>
+  <button class="pri" id="b-share">PDF &amp; Share</button>
 </div>
 <div id="toast" role="status"></div>
 <script>
@@ -195,7 +187,7 @@ function apply(){
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".fl");if(!b)return;var k=b.getAttribute("data-fl");state[k+"_f"]=state[k+"_f"]?"":"1";save();apply()});
 function prog(){
   var n=0; all.forEach(function(k){if(k==="slaCompanies"){var a=slaRows();if((state.slaNil&&Object.keys(state.slaNil).some(function(d){return !!state.slaNil[d]}))||Object.keys(a).some(function(d){return Array.isArray(a[d])&&a[d].some(function(r){return String(r.company||"").trim()||r.manpower!==""||r.present!==""})}))n++;}else if(state[k]&&String(state[k]).trim())n++});
-  if(window.stepUI)window.stepUI()}
+  document.getElementById("prog").textContent=n+"/"+all.length+" filled"}
 document.addEventListener("input",function(e){
   var k=e.target.getAttribute&&e.target.getAttribute("data-k"); if(!k)return;
   state[k]=e.target.value; save(); prog();
@@ -228,23 +220,15 @@ function copyText(t){
   function fb(){var o=document.getElementById("out");o.value=t;o.removeAttribute("readonly");o.focus();o.select();o.setSelectionRange(0,t.length);var ok=false;try{ok=document.execCommand("copy")}catch(e){}o.setAttribute("readonly","");toast(ok?"Report copied":"Press and hold the text to copy")}
   if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){toast("Report copied")},fb)}else fb();
 }
-document.getElementById("b-build").onclick=function(){build();document.getElementById("out").scrollIntoView({behavior:"smooth",block:"center"})};
-document.getElementById("b-copy").onclick=function(){copyText(build())};
-document.getElementById("b-share").onclick=function(){
-  var t=build();
-  if(navigator.share){navigator.share({title:"PAA Airports Data Sheet",text:t}).catch(function(err){if(err&&err.name!=="AbortError")copyText(t)})}
-  else copyText(t);
-};
 var armed=false,tm;
 document.getElementById("b-clear").onclick=function(){
   var b=this;
   if(!armed){armed=true;b.textContent="Tap again";tm=setTimeout(function(){armed=false;b.textContent="Clear"},3000);return}
-  clearTimeout(tm);armed=false;b.textContent="Clear";state={};save();apply();if(window.paaNew)window.paaNew();document.getElementById("out").value="";toast("Form cleared");if(window.paaStep)window.paaStep(0);
+  clearTimeout(tm);armed=false;b.textContent="Clear";state={};save();apply();if(window.paaNew)window.paaNew();toast("Form cleared");
 };
 apply();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
 (function(){
 var REM=[];
@@ -368,21 +352,18 @@ function flush(){var p=pend();if(!p.length||!code())return;setPend([]);p.forEach
 window.addEventListener("online",flush);
 function autoSave(st){saveReport(st||JSON.parse(JSON.stringify(state)),false)}
 function gen(){var st=JSON.parse(JSON.stringify(state));sharePdf(st);autoSave(st)}
-document.getElementById("b-pdf").onclick=gen;
 document.getElementById("b-save").onclick=function(){saveReport(JSON.parse(JSON.stringify(state)))};
 document.getElementById("b-share").onclick=gen;
-document.getElementById("b-wa").onclick=function(){var t=build();if(navigator.share)navigator.share({text:t}).catch(function(){});else copyText(t);autoSave()};
-document.getElementById("b-copy").onclick=function(){copyText(build());autoSave()};
 function renderH(items){
   var h=document.getElementById("hist"),m=document.getElementById("hmsg");h.textContent="";
-  m.textContent=items.length?"Stored online. Tap Load to edit again, or PDF to share it again.":"No saved reports yet. They appear here after you generate a PDF.";
+  m.textContent=items.length?"Stored online. Tap Load to start a new sheet from a saved one (set the new date and time, update it, then Save), or PDF to share it again.":"No saved reports yet. They appear here after you tap Save or PDF & Share.";
   items.forEach(function(r){
     var box=document.createElement("div");box.className="h";
     var b=document.createElement("b");b.textContent=r.airport||"(no airport name)";
     var sm=document.createElement("small");sm.textContent=new Date(r.ts).toLocaleString()+" \u00b7 Duration "+dt(r.d1)+" to "+dt(r.d2);
     var a=document.createElement("div");a.className="acts";
     function btn(t,fn){var x=document.createElement("button");x.className="sec";x.textContent=t;x.onclick=fn;a.appendChild(x);return x}
-    btn("Load",function(){curId=/^report-/.test(r.id)?r.id.slice(7):null;state=JSON.parse(JSON.stringify(r.state||{}));save();apply();window.scrollTo({top:0,behavior:"smooth"});toast("Report loaded");if(window.paaStep)window.paaStep(0)});
+    btn("Load",function(){curId=null;state=JSON.parse(JSON.stringify(r.state||{}));state.d1="";state.d2="";save();apply();window.scrollTo({top:0,behavior:"smooth"});toast("Loaded. Set the new date and time, update the entries, then Save.")});
     btn("PDF",function(){sharePdf(r.state||{})});
     var armed=false,del=btn("Delete",function(){
       if(!armed){armed=true;del.textContent="Sure?";setTimeout(function(){armed=false;del.textContent="Delete"},3000);return}
@@ -406,53 +387,6 @@ function tryCode(c){
 document.getElementById("unlock").onclick=function(){var c=document.getElementById("code").value.trim();if(c)tryCode(c)};
 document.getElementById("code").addEventListener("keydown",function(e){if(e.key==="Enter")document.getElementById("unlock").click()});
 if(code())tryCode(code());
-})();
-</script>
-<script>
-(function(){
-var N=ITEMS.length,step=0,SK="paa_step";
-try{step=Math.min(N,Math.max(0,parseInt(localStorage.getItem(SK)||"0",10)||0))}catch(e){}
-var secs=document.querySelectorAll("#items > section"),topC=document.querySelector(".top"),legend=document.getElementById("legend"),rep=document.getElementById("rep"),saved=document.getElementById("savedCard");
-var bBack=document.getElementById("b-back"),bNext=document.getElementById("b-next"),bClear=document.getElementById("b-clear"),bSave=document.getElementById("b-save"),bShare=document.getElementById("b-share"),prog=document.getElementById("prog");
-function show(d){var r=d?"":"none";return r}
-function go(n){
-  step=Math.max(0,Math.min(N,n));try{localStorage.setItem(SK,String(step))}catch(e){}
-  var rv=step===N;
-  secs.forEach(function(s,i){s.style.display=(i===step)?"":"none"});
-  topC.style.display=(step===0)?"":"none";
-  legend.style.display=rv?"none":"";
-  rep.style.display=rv?"":"none";saved.style.display=rv?"":"none";
-  bBack.style.display=(step===0)?"none":"";
-  bNext.style.display=rv?"none":"";bNext.innerHTML=(step===N-1)?"Finish &amp; preview &rarr;":"Next &rarr;";
-  bClear.style.display=bSave.style.display=bShare.style.display=rv?"":"none";
-  prog.textContent=rv?"Review":("Serial "+(step+1)+"/"+N);
-  document.getElementById("pfill").style.width=(step/N*100)+"%";
-  window.scrollTo(0,0);
-  if(rv)preview();
-}
-window.paaStep=go;window.stepUI=function(){if(prog)go(step)};
-bNext.onclick=function(){
-  if(step===0&&!String(state.airport||"").trim()){toast("Please enter the airport name first");document.getElementById("airport").focus();return}
-  go(step+1);
-};
-bBack.onclick=function(){go(step-1)};
-var pv=document.getElementById("prev");
-function preview(){
-  var d;pv.innerHTML='<p class="hint">Preparing preview&hellip;</p>';
-  try{d=window.paaPdf(JSON.parse(JSON.stringify(state)))}catch(e){pv.innerHTML='<p class="hint">Preview could not load (check your connection). You can still tap Share PDF.</p>';return}
-  if(!window.pdfjsLib){pv.innerHTML='<p class="hint">Preview library did not load. You can still tap Share PDF.</p>';return}
-  try{pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"}catch(e){}
-  pdfjsLib.getDocument({data:d.output("arraybuffer")}).promise.then(function(pdf){
-    pv.innerHTML="";
-    var chain=Promise.resolve();
-    for(var i=1;i<=pdf.numPages;i++)(function(n){chain=chain.then(function(){return pdf.getPage(n).then(function(pg){
-      var w=Math.max(300,pv.clientWidth||340),v1=pg.getViewport({scale:1}),sc=(w/v1.width)*Math.min(2,window.devicePixelRatio||1.5),vp=pg.getViewport({scale:sc});
-      var c=document.createElement("canvas");c.width=vp.width;c.height=vp.height;pv.appendChild(c);
-      return pg.render({canvasContext:c.getContext("2d"),viewport:vp}).promise})})})(i);
-    return chain;
-  }).catch(function(){pv.innerHTML='<p class="hint">Preview could not be drawn. You can still tap Share PDF.</p>'});
-}
-go(step);
 })();
 </script>
 </body>
