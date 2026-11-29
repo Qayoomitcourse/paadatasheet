@@ -98,16 +98,19 @@ body.locked>*:not(#lock){display:none!important}
 <script>
 var SA=["S/A","U/S"];
 var ITEMS=[
-{t:"WIFI",h:"Speed should be mentioned in real-time figures",f:[["d","Max speed in Mbps"],["d","Min speed in Mbps"]]},
-{t:"Helpdesks",h:"Provide figures only",f:[["n","Total Number of Helpdesks"],["n","Number of Helpdesks manned"]]},
-{t:"Catering / Food",h:"Provide figures only",f:[["n","Total Number of Food Outlets around the airport"],["s","Quality, Hygiene and Pricing",["Satisfactory","Unsatisfactory"]],["a","Outlet name(s), if unsatisfactory"]]},
-{t:"Washrooms / Toilets",h:"Provide figures only",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]]]},
-{t:"Wheelchairs",h:"Provide figures only",f:[["n","Total (possessed by PAA, Airlines, GHAs etc)"],["n","Availability during flight"],["s","Condition",SA]]},
-{t:"Baggage Trollies",h:"Provide figures only",f:[["n","Total"],["n","Availability during flight"],["s","Condition",SA]]},
-{t:"Belt Operation",h:"",f:[["s","Serviceability",["Yes (S/A)","No (U/S)"]]]},
-{t:"Baggage Security",h:"",f:[["s","Presence of ASF, Airline Security in baggage make-up area",["Yes","No"]]]},
-{t:"Other Relevant Observations",h:"",f:[["a","Elevator malfunctioning, congestion, mal-practices (if any)"]]},
-{t:"SLA Staff Manpower",h:"Company / firm name with total number of staff deployed",f:[["a","E & M Section (Drivers, Electricians, AC etc)"],["a","Civil Section (Welding / Plumbing)"],["a","APS Section: Janitorial / Sweepers etc"],["a","Vigilance Section: PSGs"],["a","IT Section: Helpdesk staff"],["a","HR Section: Runners / Qasids"],["a","CNS Section: staff for Eqpt maintenance such as Radar, Motorola devices etc"],["a","Any other SLA staff"]]}
+{t:"WIFI",h:"Enter real-time speed readings in Mbps.",f:[["d","Max speed in Mbps"],["d","Min speed in Mbps"]]},
+{t:"Helpdesks",h:"Provide figures and indicate staff presence during the observation period.",f:[["n","Total Number of Helpdesks"],["n","Number of Helpdesks manned"],["s","DTM present",["Yes","No"]],["s","Other APS staff present",["Yes","No"]]]},
+{t:"Catering / Food",h:"Mention outlet names where quality, hygiene or pricing is unsatisfactory.",f:[["n","Total Number of Food Outlets around the airport"],["s","Quality, Hygiene and Pricing",["Satisfactory","Unsatisfactory"]],["a","Outlet name(s) and details, if unsatisfactory"]]},
+{t:"Washrooms / Toilets",h:"",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]]]},
+{t:"Wheelchairs",h:"Include wheelchairs possessed by PAA, Airlines, GHAs etc.",f:[["n","Total number"],["a","Ownership-wise breakdown (PAA / Airlines / GHAs etc.)"],["n","Available during flight operations"],["s","Condition",SA]]},
+{t:"Baggage Trolleys",h:"",f:[["n","Total"],["n","Available during flight operations"],["s","Condition",SA]]},
+{t:"Belt Operation",h:"Closely observe GHA baggage handling during all flight operations and report any mishandling.",f:[["s","Serviceability",["Yes (S/A)","No (U/S)"]],["a","Baggage handling / mishandling details, if observed"]]},
+{t:"Baggage Security",h:"",f:[["s","Presence of ASF in baggage make-up area",["Yes","No"]],["s","Presence of Airline Security in baggage make-up area",["Yes","No"]]]},
+{t:"Other Relevant Observations",h:"Include elevator malfunctioning, congestion, mal-practices and any other relevant issue.",f:[["a","Other relevant observations"]]},
+{t:"SLA Staff Manpower",h:"Obtain deployment breakdown, including company / firm, total staff, respective OICs and Shift-in-Charge / Supervisors.",f:[["a","E & M Section — Drivers, Electricians, AC etc. (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","Civil Section — Welding / Plumbing (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","APS Section — Janitorial / Sweepers etc. (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","Vigilance Section — PSGs (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","IT Section — Helpdesk staff (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","HR Section — Runners / Qasids (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","CNS Section — Radar, Motorola devices / equipment maintenance staff (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"],["a","Any other SLA staff (Company/Firm, total staff, OIC, Shift-in-Charge/Supervisor)"]]},
+{t:"PAA Mess at Airports",h:"",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]],["s","Facilities at Mess",["Satisfactory","Not satisfactory"]]]},
+{t:"Mosques / Prayer Areas at Airports",h:"",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]],["s","Ladies prayer area",["Available","Not available"]],["s","Facilities at Mosque",["Satisfactory","Not satisfactory"]]]},
+{t:"CIP Lounges",h:"",f:[["n","Total"],["s","Condition",["Clean and satisfactory","Not satisfactory"]],["s","Furniture",["Adequate","Not adequate"]],["s","Facilities at CIP Lounges",["Satisfactory","Not satisfactory"]]]}
 ];
 var KEY="paa_sheet_v1", state={};
 try{state=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){state={}}
@@ -130,6 +133,9 @@ ITEMS.forEach(function(it,i){
       html+='<div data-w="'+k+'"><div class="lr"><label class="l" for="'+k+'">'+esc(f[1])+'</label>'+FLB(k)+'</div><input type="text" id="'+k+'" data-k="'+k+'" autocomplete="off"></div>';
     }
   });
+  var rk="remarks_"+i;
+  html+='<div data-w="'+rk+'"><div class="lr"><label class="l" for="'+rk+'">Remarks / Observations (optional)</label>'+FLB(rk)+'</div><textarea id="'+rk+'" data-k="'+rk+'" placeholder="Enter any observation, deficiency, irregularity or corrective action required..."></textarea></div>';
+  keys.push(rk);
   html+='</div></section>';
 });
 document.getElementById("items").innerHTML=html;
@@ -167,6 +173,7 @@ function report(){
   ITEMS.forEach(function(it,i){
     L.push((i+1)+". "+it.t.toUpperCase());
     it.f.forEach(function(f,j){ L.push("   "+(state["i"+i+"_"+j+"_f"]?"[!] ":"")+f[1]+": "+v("i"+i+"_"+j)); });
+    L.push("   Remarks / Observations: "+(state["remarks_"+i]&&String(state["remarks_"+i]).trim()?String(state["remarks_"+i]).trim():"-"));
   });
   if(Object.keys(state).some(function(x){return /_f$/.test(x)&&state[x]})){L.push("");L.push("[!] = significant / non-compliance")}
   return L.join("\n");
@@ -195,7 +202,7 @@ apply();
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 (function(){
-var REM=["Speed should be mentioned in real-time figures","Provide figures only","-do-","-do-","-do-","-do-","-","-","-","Company / firm name with total number of staff deployed"];
+var REM=[];
 function cl(x){return String(x).replace(/[^\x20-\xFF\n]/g,"-")}
 function gv(st,k){var x=st[k];return(x&&String(x).trim())?cl(String(x).trim()):"-"}
 function pdfFor(st){
@@ -211,12 +218,14 @@ function pdfFor(st){
   d.text("(Duration: From "+cl(dt(st.d1))+" to "+cl(dt(st.d2))+")",306,80,{align:"center"});
   var y;
   function hdr(t){d.setLineWidth(.75);d.setDrawColor(0);for(var i=0;i<4;i++){d.setFillColor(141,179,226);d.rect(X[i],t,X[i+1]-X[i],28,"FD")}
-    d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(0);d.text("Ser",X[0]+4,t+12);d.text("Item",X[1]+4,t+12);d.text("Details",(X[2]+X[3])/2,t+12,{align:"center"});d.text("Remarks /",(X[3]+X[4])/2,t+12,{align:"center"});return t+28}
+    d.setFont("helvetica","bold");d.setFontSize(10);d.setTextColor(0);d.text("Ser",X[0]+4,t+12);d.text("Item",X[1]+4,t+12);d.text("Details",(X[2]+X[3])/2,t+12,{align:"center"});d.text("Remarks / Observations",(X[3]+X[4])/2,t+12,{align:"center"});return t+28}
   if(Object.keys(st).some(function(x){return /_f$/.test(x)&&st[x]})){d.setFont("helvetica","bold");d.setFontSize(8.5);d.setTextColor(198,40,40);d.text("Red = significant / non-compliance",576,94,{align:"right"});d.setTextColor(0,0,0)}
   y=hdr(100);
   ITEMS.forEach(function(it,i){
     var dl=[];it.f.forEach(function(f,j){var v=gv(st,"i"+i+"_"+j),fl=!!st["i"+i+"_"+j+"_f"];wrapLines([[f[1]+": ","bold",fl],[v,"normal",fl]],X[3]-X[2]-8).forEach(function(l){dl.push(l)})});
-    var il=wrapLines([[it.t,"bold"]],X[2]-X[1]-8),rl=wrapLines([[REM[i],"normal"]],X[4]-X[3]-8);
+    var il=wrapLines([[it.t,"bold"]],X[2]-X[1]-8);
+    var remark=(st["remarks_"+i]&&String(st["remarks_"+i]).trim())?String(st["remarks_"+i]).trim():"-";
+    var rl=wrapLines([[remark,"normal",!!st["remarks_"+i+"_f"]]],X[4]-X[3]-8);
     var n=Math.max(dl.length,il.length,rl.length),rh=n*LD+8;
     if(y+rh>756){d.addPage();y=hdr(40)}
     for(var c=0;c<4;c++){if(c<2)d.setFillColor(141,179,226);else d.setFillColor(255,255,255);d.rect(X[c],y,X[c+1]-X[c],rh,"FD")}
